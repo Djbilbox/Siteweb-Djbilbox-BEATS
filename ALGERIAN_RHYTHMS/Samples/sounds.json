@@ -1,0 +1,394 @@
+{
+"derbouka_dum": [
+[
+"derbouka_dum_v1_r1.flac",
+"derbouka_dum_v1_r2.flac"
+],
+[
+"derbouka_dum_v2_r1.flac",
+"derbouka_dum_v2_r2.flac"
+]
+],
+"derbouka_tek": [
+[
+"derbouka_tek_v1_r1.flac",
+"derbouka_tek_v1_r2.flac"
+],
+[
+"derbouka_tek_v2_r1.flac",
+"derbouka_tek_v2_r2.flac"
+]
+],
+"derbouka_ka": [
+[
+"derbouka_ka_v1_r1.flac",
+"derbouka_ka_v1_r2.flac"
+],
+[
+"derbouka_ka_v2_r1.flac",
+"derbouka_ka_v2_r2.flac"
+]
+],
+"derbouka_slap": [
+[
+"derbouka_slap_v1_r1.flac",
+"derbouka_slap_v1_r2.flac"
+],
+[
+"derbouka_slap_v2_r1.flac",
+"derbouka_slap_v2_r2.flac"
+]
+],
+"derbouka_pop": [
+[
+"derbouka_pop_v1_r1.flac",
+"derbouka_pop_v1_r2.flac"
+],
+[
+"derbouka_pop_v2_r1.flac",
+"derbouka_pop_v2_r2.flac"
+]
+],
+"clay_dum": [
+[
+"clay_dum_v1_r1.flac",
+"clay_dum_v1_r2.flac"
+],
+[
+"clay_dum_v2_r1.flac",
+"clay_dum_v2_r2.flac"
+]
+],
+"clay_tek": [
+[
+"clay_tek_v1_r1.flac",
+"clay_tek_v1_r2.flac"
+],
+[
+"clay_tek_v2_r1.flac",
+"clay_tek_v2_r2.flac"
+]
+],
+"clay_ka": [
+[
+"clay_ka_v1_r1.flac",
+"clay_ka_v1_r2.flac"
+],
+[
+"clay_ka_v2_r1.flac",
+"clay_ka_v2_r2.flac"
+]
+],
+"bendir_dum": [
+[
+"bendir_dum_v1_r1.flac",
+"bendir_dum_v1_r2.flac"
+],
+[
+"bendir_dum_v2_r1.flac",
+"bendir_dum_v2_r2.flac"
+]
+],
+"bendir_tak": [
+[
+"bendir_tak_v1_r1.flac",
+"bendir_tak_v1_r2.flac"
+],
+[
+"bendir_tak_v2_r1.flac",
+"bendir_tak_v2_r2.flac"
+]
+],
+"bendir_mute": [
+[
+"bendir_mute_v1_r1.flac",
+"bendir_mute_v1_r2.flac"
+],
+[
+"bendir_mute_v2_r1.flac",
+"bendir_mute_v2_r2.flac"
+]
+],
+"bendir_edge": [
+[
+"bendir_edge_v1_r1.flac",
+"bendir_edge_v1_r2.flac"
+],
+[
+"bendir_edge_v2_r1.flac",
+"bendir_edge_v2_r2.flac"
+]
+],
+"tar_hit": [
+[
+"tar_hit_v1_r1.flac",
+"tar_hit_v1_r2.flac"
+],
+[
+"tar_hit_v2_r1.flac",
+"tar_hit_v2_r2.flac"
+]
+],
+"tar_shake": [
+[
+"tar_shake_v1_r1.flac",
+"tar_shake_v1_r2.flac",
+"tar_shake_v1_r3.flac",
+"tar_shake_v1_r4.flac"
+]
+],
+"tar_roll": [
+[
+"tar_roll_v1_r1.flac",
+"tar_roll_v1_r2.flac"
+]
+],
+"clap": [
+[
+"clap_v1_r1.flac",
+"clap_v1_r2.flac"
+],
+[
+"clap_v2_r1.flac",
+"clap_v2_r2.flac"
+]
+],
+"claps_group": [
+[
+"claps_group_v1_r1.flac",
+"claps_group_v1_r2.flac",
+"claps_group_v1_r3.flac",
+"claps_group_v1_r4.flac",
+"claps_group_v1_r5.flac",
+"claps_group_v1_r6.flac"
+]
+],
+"tbel_dum": [
+[
+"tbel_dum_v1_r1.flac",
+"tbel_dum_v1_r2.flac"
+],
+[
+"tbel_dum_v2_r1.flac",
+"tbel_dum_v2_r2.flac"
+],
+[
+"tbel_dum_v3_r1.flac",
+"tbel_dum_v3_r2.flac"
+]
+],
+"tbel_tak": [
+[
+"tbel_tak_v1_r1.flac",
+"tbel_tak_v1_r2.flac"
+],
+[
+"tbel_tak_v2_r1.flac",
+"tbel_tak_v2_r2.flac"
+],
+[
+"tbel_tak_v3_r1.flac",
+"tbel_tak_v3_r2.flac"
+]
+],
+"guellal_dum": [
+[
+"guellal_dum_v1_r1.flac",
+"guellal_dum_v1_r2.flac"
+],
+[
+"guellal_dum_v2_r1.flac",
+"guellal_dum_v2_r2.flac"
+]
+],
+"guellal_tak": [
+[
+"guellal_tak_v1_r1.flac",
+"guellal_tak_v1_r2.flac"
+],
+[
+"guellal_tak_v2_r1.flac",
+"guellal_tak_v2_r2.flac"
+]
+],
+"tinde": [
+[
+"tinde_v1_r1.flac",
+"tinde_v1_r2.flac"
+],
+[
+"tinde_v2_r1.flac",
+"tinde_v2_r2.flac"
+]
+],
+"conga_open": [
+[
+"conga_open_v1_r1.flac",
+"conga_open_v1_r2.flac"
+],
+[
+"conga_open_v2_r1.flac",
+"conga_open_v2_r2.flac"
+]
+],
+"conga_high": [
+[
+"conga_high_v1_r1.flac",
+"conga_high_v1_r2.flac"
+],
+[
+"conga_high_v2_r1.flac",
+"conga_high_v2_r2.flac"
+]
+],
+"conga_slap": [
+[
+"conga_slap_v1_r1.flac",
+"conga_slap_v1_r2.flac"
+],
+[
+"conga_slap_v2_r1.flac",
+"conga_slap_v2_r2.flac"
+]
+],
+"wood": [
+[
+"wood_v1_r1.flac",
+"wood_v1_r2.flac"
+],
+[
+"wood_v2_r1.flac",
+"wood_v2_r2.flac"
+]
+],
+"zil": [
+[
+"zil_v1_r1.flac"
+]
+],
+"shaker": [
+[
+"shaker_v1_r1.flac",
+"shaker_v1_r2.flac",
+"shaker_v1_r3.flac",
+"shaker_v1_r4.flac"
+]
+],
+"kick": [
+[
+"kick_v1_r1.flac",
+"kick_v1_r2.flac"
+],
+[
+"kick_v2_r1.flac",
+"kick_v2_r2.flac"
+]
+],
+"snare": [
+[
+"snare_v1_r1.flac",
+"snare_v1_r2.flac"
+],
+[
+"snare_v2_r1.flac",
+"snare_v2_r2.flac"
+],
+[
+"snare_v3_r1.flac",
+"snare_v3_r2.flac"
+]
+],
+"rim": [
+[
+"rim_v1_r1.flac",
+"rim_v1_r2.flac"
+]
+],
+"hat_closed": [
+[
+"hat_closed_v1_r1.flac",
+"hat_closed_v1_r2.flac"
+],
+[
+"hat_closed_v2_r1.flac",
+"hat_closed_v2_r2.flac"
+],
+[
+"hat_closed_v3_r1.flac",
+"hat_closed_v3_r2.flac"
+]
+],
+"hat_open": [
+[
+"hat_open_v1_r1.flac",
+"hat_open_v1_r2.flac"
+]
+],
+"crash": [
+[
+"crash_v1_r1.flac"
+],
+[
+"crash_v2_r1.flac"
+],
+[
+"crash_v3_r1.flac"
+]
+],
+"karkabou_open": [
+[
+"karkabou_open_v1_r1.flac",
+"karkabou_open_v1_r2.flac",
+"karkabou_open_v1_r3.flac",
+"karkabou_open_v1_r4.flac"
+],
+[
+"karkabou_open_v2_r1.flac",
+"karkabou_open_v2_r2.flac",
+"karkabou_open_v2_r3.flac",
+"karkabou_open_v2_r4.flac"
+]
+],
+"karkabou_closed": [
+[
+"karkabou_closed_v1_r1.flac",
+"karkabou_closed_v1_r2.flac",
+"karkabou_closed_v1_r3.flac",
+"karkabou_closed_v1_r4.flac"
+],
+[
+"karkabou_closed_v2_r1.flac",
+"karkabou_closed_v2_r2.flac",
+"karkabou_closed_v2_r3.flac",
+"karkabou_closed_v2_r4.flac"
+]
+],
+"kick_808": [
+[
+"kick_808_v1_r1.flac",
+"kick_808_v1_r2.flac",
+"kick_808_v1_r3.flac",
+"kick_808_v1_r4.flac"
+],
+[
+"kick_808_v2_r1.flac",
+"kick_808_v2_r2.flac",
+"kick_808_v2_r3.flac",
+"kick_808_v2_r4.flac"
+]
+],
+"clap_trap": [
+[
+"clap_trap_v1_r1.flac",
+"clap_trap_v1_r2.flac",
+"clap_trap_v1_r3.flac",
+"clap_trap_v1_r4.flac"
+],
+[
+"clap_trap_v2_r1.flac",
+"clap_trap_v2_r2.flac",
+"clap_trap_v2_r3.flac",
+"clap_trap_v2_r4.flac"
+]
+]
+}
