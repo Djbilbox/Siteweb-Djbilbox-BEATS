@@ -574,6 +574,158 @@ void PadGrid::mouseDown (const juce::MouseEvent& e)
         }
 }
 
+// =====================================================================  Keyboard
+namespace
+{
+const char* patternKey[] = { "I1", "I2", "I3", "A", "B", "C", "D", "F1", "F2", "F3", "F4", "BR", "END" };
+int whiteIndex (int n) { static const int w[] = { 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 }; return (n / 12) * 7 + w[n % 12]; }
+}
+
+juce::Rectangle<float> Keyboard::keyRect (int n) const
+{
+    const float top = 20.f;
+    const int whites = whiteIndex (hi) - whiteIndex (lo) + 1;
+    const float ww = getWidth() / (float) whites, h = getHeight() - top;
+    const float x = (whiteIndex (n) - whiteIndex (lo)) * ww;
+    if (! isBlack (n))
+        return { x, top, ww, h };
+    const float bw = ww * 0.62f;
+    return { x + ww - bw * 0.5f, top, bw, h * 0.6f };
+}
+
+int Keyboard::keyAt (juce::Point<float> p) const
+{
+    for (int n = lo; n <= hi; ++n)
+        if (isBlack (n) && keyRect (n).contains (p)) return n;
+    for (int n = lo; n <= hi; ++n)
+        if (! isBlack (n) && keyRect (n).contains (p)) return n;
+    return -1;
+}
+
+void Keyboard::tick (int blink)
+{
+    blinkCount = blink;
+    for (int i = 0; i < numPads; ++i)
+    {
+        const int h = proc.engine.padHits[(size_t) i].load();
+        if (h != lastHits[(size_t) i]) { lastHits[(size_t) i] = h; glow[(size_t) i] = 1.f; }
+        else glow[(size_t) i] = juce::jmax (0.f, glow[(size_t) i] - 0.1f);
+    }
+    repaint();
+}
+
+void Keyboard::paint (juce::Graphics& g)
+{
+    const auto& lib = Library::get();
+    const auto& kit = lib.kits[(size_t) proc.getKit()];
+    const int cur = proc.player.currentPattern(), q = proc.player.queuedPattern();
+    const bool run = proc.player.isRunning();
+
+    // zone titles above the keys
+    auto zone = [&] (int a, int b, const juce::String& t, juce::Colour c) {
+        auto r = keyRect (a).getUnion (keyRect (b)).withY (0).withHeight (16.f);
+        g.setColour (c.withAlpha (0.8f));
+        g.fillRect (r.getX() + 2.f, 14.f, r.getWidth() - 4.f, 1.5f);
+        g.setFont (Fonts::get().title (11.f));
+        g.drawText (t, r.withHeight (13.f), juce::Justification::centred);
+    };
+    zone (firstPatternNote, firstPatternNote + numPatterns - 1, "PATTERNS", col::copper);
+    zone (firstPadNote, firstPadNote + numPads - 1, U8("PADS  \xc2\xb7  ") + kit.name.toUpperCase() + " KIT", col::green);
+
+    auto padOf = [&] (int n) { return n >= firstPadNote && n < firstPadNote + numPads ? n - firstPadNote : -1; };
+    auto patOf = [&] (int n) { return n >= firstPatternNote && n < firstPatternNote + numPatterns ? n - firstPatternNote : -1; };
+
+    for (int pass = 0; pass < 2; ++pass)
+        for (int n = lo; n <= hi; ++n)
+        {
+            const bool black = isBlack (n);
+            if ((pass == 0) == black) continue;
+            auto r = keyRect (n).reduced (black ? 0.f : 0.8f, 0.f);
+            const int pad = padOf (n), pat = patOf (n);
+            const bool usedPad = pad >= 0 && pad < (int) kit.pads.size();
+            float lit = usedPad ? glow[(size_t) pad] : 0.f;
+            if (pat >= 0 && pat == cur) lit = juce::jmax (lit, run ? 0.75f : 0.45f);
+            if (pat >= 0 && pat == q && (blinkCount / 6) % 2 == 0) lit = juce::jmax (lit, 0.6f);
+            const auto accent = pat >= 0 ? col::copper : col::green;
+
+            if (! black)
+            {
+                // ivory key with a soft shadow at the top
+                juce::ColourGradient gr (juce::Colour (0xfff3ead6), r.getX(), r.getY(), juce::Colour (0xffcbbd9d), r.getX(), r.getBottom(), false);
+                if (pad < 0 && pat < 0) gr = juce::ColourGradient (juce::Colour (0xffcfc6b2), r.getX(), r.getY(), juce::Colour (0xffa99c80), r.getX(), r.getBottom(), false);
+                g.setGradientFill (gr);
+                g.fillRoundedRectangle (r.withTrimmedTop (-4.f), 4.f);
+                if (lit > 0.f)
+                {
+                    juce::ColourGradient hl (accent.withAlpha (0.25f * lit), r.getX(), r.getY(), accent.withAlpha (0.85f * lit), r.getX(), r.getBottom(), false);
+                    g.setGradientFill (hl);
+                    g.fillRoundedRectangle (r.withTrimmedTop (-4.f), 4.f);
+                }
+                g.setColour (juce::Colours::black.withAlpha (0.35f));
+                g.fillRect (r.getX(), r.getY(), r.getWidth(), 5.f);
+                g.setColour (juce::Colour (0xff6d5a3c));
+                g.drawRoundedRectangle (r.withTrimmedTop (-4.f), 4.f, 0.8f);
+                if (pat >= 0 || usedPad)
+                {
+                    g.setColour (accent.darker (0.35f));
+                    g.fillRect (r.getX() + 3.f, r.getBottom() - 4.f, r.getWidth() - 6.f, 2.f);
+                }
+                g.setColour (juce::Colour (0xff2a2014));
+                if (pat >= 0)
+                {
+                    g.setFont (Fonts::get().bold (10.f));
+                    g.drawText (patternKey[pat], r.withTrimmedBottom (7.f).withTop (r.getBottom() - 24.f), juce::Justification::centred);
+                }
+                else if (usedPad)
+                {
+                    g.setFont (Fonts::get().bold (10.f));
+                    g.drawText (juce::String (pad + 1), r.withTrimmedBottom (7.f).withTop (r.getBottom() - 24.f), juce::Justification::centred);
+                }
+                if (n % 12 == 0)
+                {
+                    g.setColour (juce::Colour (0xff7a6848));
+                    g.setFont (Fonts::get().body (8.5f));
+                    g.drawText (noteName (n), r.withTrimmedBottom (24.f).withTop (r.getBottom() - 38.f), juce::Justification::centred);
+                }
+            }
+            else
+            {
+                juce::ColourGradient gr (juce::Colour (0xff2a241d), r.getX(), r.getY(), juce::Colour (0xff050403), r.getX(), r.getBottom(), false);
+                g.setGradientFill (gr);
+                g.fillRoundedRectangle (r, 3.f);
+                g.setColour (col::green.withAlpha (0.35f));
+                g.drawRoundedRectangle (r, 3.f, 0.8f);
+                g.setColour (juce::Colours::white.withAlpha (0.08f));
+                g.fillRoundedRectangle (r.reduced (r.getWidth() * 0.2f, 3.f).withHeight (r.getHeight() * 0.55f), 2.f);
+                if (lit > 0.f)
+                {
+                    g.setColour (accent.withAlpha (0.75f * lit));
+                    g.fillRoundedRectangle (r.reduced (1.5f), 3.f);
+                }
+                if (pat >= 0 || usedPad)
+                {
+                    g.setColour (lit > 0.3f ? col::bg0 : accent);
+                    g.setFont (Fonts::get().bold (9.f));
+                    g.drawText (pat >= 0 ? juce::String (patternKey[pat]) : juce::String (pad + 1), r.withTop (r.getBottom() - 18.f), juce::Justification::centred);
+                }
+            }
+        }
+}
+
+void Keyboard::mouseDown (const juce::MouseEvent& e)
+{
+    const int n = keyAt (e.position);
+    if (n < 0) return;
+    if (n >= firstPatternNote && n < firstPatternNote + numPatterns)
+        proc.selectPattern (n - firstPatternNote);
+    else if (n >= firstPadNote && n < firstPadNote + numPads)
+    {
+        const auto r = keyRect (n);
+        const float rel = juce::jlimit (0.f, 1.f, (e.position.y - r.getY()) / r.getHeight());
+        proc.auditionPad (n - firstPadNote, juce::jlimit (40, 127, (int) (50 + 77 * rel)));
+    }
+}
+
 // =====================================================================  Waveform
 void Waveform::paint (juce::Graphics& g)
 {
@@ -795,7 +947,7 @@ ConstantineDrumsEditor::ConstantineDrumsEditor (ConstantineDrumsProcessor& p) : 
     for (auto* c : { (juce::Component*) &kits, (juce::Component*) &styles, (juce::Component*) &bank, (juce::Component*) &vis,
                      (juce::Component*) &drag, (juce::Component*) &tempo, (juce::Component*) &playBtn, (juce::Component*) &syncDaw,
                      (juce::Component*) &dawTempo, (juce::Component*) &exportBtn, (juce::Component*) &swing,
-                     (juce::Component*) &humanize, (juce::Component*) &dynamics, (juce::Component*) &strip,
+                     (juce::Component*) &humanize, (juce::Component*) &dynamics, (juce::Component*) &keys,
                      (juce::Component*) &pads, (juce::Component*) &padPanel })
         addChildComponent (*c);
     for (int i = 0; i < numPads; ++i)
@@ -825,7 +977,7 @@ ConstantineDrumsEditor::ConstantineDrumsEditor (ConstantineDrumsProcessor& p) : 
     };
     pads.onSelect = [this] (int i) { padPanel.setPad (i); };
 
-    setSize (1200, headerH + 22 + 616 + 12 + 64 + 10);
+    setSize (1200, headerH + 22 + 616 + 10 + 104 + 12);
     showPage (0);
     startTimerHz (30);
 }
@@ -845,7 +997,7 @@ void ConstantineDrumsEditor::showPage (int p)
                      (juce::Component*) &dawTempo, (juce::Component*) &exportBtn, (juce::Component*) &swing,
                      (juce::Component*) &humanize, (juce::Component*) &dynamics })
         c->setVisible (p == 0);
-    strip.setVisible (p != 1);
+    keys.setVisible (true);
     pads.setVisible (p == 1);
     padPanel.setVisible (p == 1);
     for (auto* m : mixer) m->setVisible (p == 2);
@@ -861,7 +1013,7 @@ void ConstantineDrumsEditor::refreshAll()
     kits.repaint();
     bank.repaint();
     vis.repaint();
-    strip.repaint();
+    keys.repaint();
     pads.repaint();
     padPanel.setPad (padPanel.pad);
     for (auto* m : mixer) m->repaint();
@@ -880,7 +1032,7 @@ void ConstantineDrumsEditor::timerCallback()
         playBtn.setButtonText (proc.player.isRunning() ? "STOP" : "PLAY");
         playBtn.setToggleState (proc.player.isRunning(), juce::dontSendNotification);
     }
-    strip.tick();
+    keys.tick (bank.blink);
     pads.tick();
     if (page == 2)
         for (int i = 0; i < numPads; ++i)
@@ -1004,10 +1156,10 @@ void ConstantineDrumsEditor::resized()
     vis.setBounds (518, y0 + 252, 666, 306);
     drag.setBounds (518, y0 + 568, 220, 48);
     exportBtn.setBounds (748, y0 + 572, 130, 40);
-    strip.setBounds (16, y0 + hgt + 12, 1168, 64);
+    keys.setBounds (16, y0 + hgt + 10, 1168, 104);
 
-    pads.setBounds (16, y0, 520, 692);
-    padPanel.setBounds (552, y0, 632, 692);
+    pads.setBounds (16, y0, 520, hgt);
+    padPanel.setBounds (552, y0, 632, hgt);
 
     for (int i = 0; i < mixer.size(); ++i)
         mixer[i]->setBounds (16 + i * 68, y0, 64, hgt);

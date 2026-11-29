@@ -101,6 +101,23 @@ struct PadGrid : juce::Component
     void tick();
 };
 
+// Piano keyboard at the bottom (like a hardware arranger): C-1..C0 choose the patterns, C1..D#2 play the pads.
+struct Keyboard : juce::Component
+{
+    explicit Keyboard (ConstantineDrumsProcessor& p) : proc (p) {}
+    static constexpr int lo = 12, hi = 52;
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void tick (int blink);
+    int keyAt (juce::Point<float>) const;
+    juce::Rectangle<float> keyRect (int note) const;
+    static bool isBlack (int n) { const int k = n % 12; return k == 1 || k == 3 || k == 6 || k == 8 || k == 10; }
+    ConstantineDrumsProcessor& proc;
+    std::array<float, numPads> glow {};
+    std::array<int, numPads> lastHits {};
+    int blinkCount = 0;
+};
+
 struct Waveform : juce::Component
 {
     explicit Waveform (ConstantineDrumsProcessor& p) : proc (p) {}
@@ -173,7 +190,7 @@ private:
     ar::ui::TempoBox tempo { proc };
     juce::TextButton playBtn { "PLAY" }, syncDaw { "SYNC DAW" }, dawTempo { "DAW TEMPO" }, exportBtn { "EXPORT STYLE" };
     ar::ui::Knob swing { "SWING", 50 }, humanize { "HUMANIZE", 50 }, dynamics { "DYNAMICS", 50 };
-    ar::ui::PadGrid strip { proc, 16 };
+    ar::ui::Keyboard keys { proc };
 
     // kit page
     ar::ui::PadGrid pads { proc, 4 };
