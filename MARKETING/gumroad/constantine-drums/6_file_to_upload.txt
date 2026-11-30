@@ -1,0 +1,3 @@
+Windows : CONSTANTINE DRUMS - Windows.zip (CONSTANTINE_DRUMS_Setup.exe + guide EN/FR + licence), compile par GitHub.
+macOS   : CONSTANTINE DRUMS - Mac.zip (CONSTANTINE_DRUMS_Mac.pkg + README_FIRST + guides + licence), compile par GitHub.
+Les deux fichiers sont dans Bureau\HUMPIRE\Claude\CONSTANTINE DRUMS\A vendre une fois prets.

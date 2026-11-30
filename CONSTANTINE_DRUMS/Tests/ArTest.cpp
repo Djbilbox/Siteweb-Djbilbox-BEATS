@@ -1,7 +1,7 @@
 // CONSTANTINE DRUMS - offline test tool
 //   ArTest                         checks the library and plays every style through the real processor
 //   ArTest --demo <dir> [style]    renders arrangement demos (intro, mains, fills, ending) as WAV
-//   ArTest --ui <dir>              captures the three pages of the interface as PNG
+//   ArTest --ui <dir> [style] [scale]  captures the three pages of the interface as PNG
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "MidiExport.h"
@@ -120,7 +120,7 @@ int main (int argc, char** argv)
         {
             ed->showPage (page);
             auto& v = ed->getView();
-            auto img = v.createComponentSnapshot (v.getLocalBounds(), true, 1.0f);
+            auto img = v.createComponentSnapshot (v.getLocalBounds(), true, args.size() > 3 ? (float) args[3].getDoubleValue() : 1.0f);
             juce::PNGImageFormat png;
             auto f = dir.getChildFile ("page" + juce::String (page) + ".png");
             f.deleteFile();

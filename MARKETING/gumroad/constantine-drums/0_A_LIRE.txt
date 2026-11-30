@@ -1,0 +1,34 @@
+CONSTANTINE DRUMS - fiche Gumroad + Stripe (NOUVEAU produit)
+=============================================================
+
+RIEN N'EST PUBLIE. A faire seulement quand le plugin est valide par toi (test dans FL Studio)
+et quand les fichiers propres compiles par GitHub sont prets.
+
+PRIX
+  - 59 USD prix normal.
+  - Lancement : code LAUNCH = 15 USD de remise (59 -> 44 USD) pendant 2 semaines,
+    a creer sur Gumroad (Checkout > Discounts) et dans Stripe (Coupons > code promo).
+  - Pas de prix sur les couvertures.
+  - Le code HUMPIRECOLLAB (100 %) marche aussi sur ce produit.
+
+CREER LE PRODUIT SUR GUMROAD
+  1. Gumroad > Products > New product > Digital product.
+  2. Nom ........ 1_title.txt
+  3. Prix ....... 59 USD
+  4. Lien ....... Custom permalink : constantine-drums
+  5. Resume ..... 3_summary.txt
+  6. Description  ouvrir 4_description.html dans le navigateur, tout copier, coller
+  7. Tags ....... 5_tags.txt
+  8. Fichiers ... 6_file_to_upload.txt (deux variantes : Windows et macOS)
+  9. Images ..... dossier images\ (miniature carree + couvertures 1280x720)
+ 10. Audio ...... la demo "CONSTANTINE DRUMS - tour des 8 kits.mp3" (Bureau\HUMPIRE\Claude\CONSTANTINE DRUMS)
+
+STRIPE (ta boutique humpireplugins.netlify.app)
+  - Lien de paiement 59 USD TTC, Managed Payments coche a la creation, code fiscal logiciel
+    txcd_10202000, redirection vers la page /dl/ secrete du produit.
+  - Fiche produit sur le site + traductions, page de telechargement /dl/ avec les zips.
+  - Prepare par Claude, mis en ligne seulement avec ton accord.
+
+AVANT DE VENDRE
+  - Rendre le code source prive (le depot GitHub Siteweb-Djbilbox-BEATS est public).
+  - Fichiers a livrer = ceux compiles par GitHub (PC infecte : jamais ceux du PC).

@@ -169,24 +169,40 @@ jobs:
 
       - name: Zip Windows + Mac
         run: |
-          $root = Join-Path $env:RUNNER_TEMP 'pack\CONSTANTINE DRUMS'
-          New-Item -ItemType Directory -Force "$root\Windows" | Out-Null
-          Copy-Item dist\CONSTANTINE_DRUMS_Setup.exe, USER_GUIDE.md, GUIDE_FR.md "$root\Windows"
-          Copy-Item LICENSE.md "$root\Windows\LICENSE.txt"
-          Expand-Archive (Join-Path $env:RUNNER_TEMP 'macpkg\CONSTANTINE_DRUMS_Mac.zip') (Join-Path $env:RUNNER_TEMP 'mac')
-          Move-Item (Join-Path $env:RUNNER_TEMP 'mac\CONSTANTINE_DRUMS_Mac') "$root\Mac"
-          Compress-Archive -Path $root -DestinationPath dist\CONSTANTINE_DRUMS_Windows_Mac.zip -CompressionLevel Optimal
-          Copy-Item (Join-Path $env:RUNNER_TEMP 'macpkg\CONSTANTINE_DRUMS_Mac.zip') dist\
-          Get-FileHash dist\*.zip, dist\*.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Out-File dist\SHA256SUMS.txt
-          Copy-Item validator.txt dist\VST3_VALIDATOR_REPORT.txt
-          Get-Content dist\SHA256SUMS.txt
+          try {
+            Get-ChildItem -Recurse (Join-Path $env:RUNNER_TEMP 'macpkg') | ForEach-Object { Write-Host "mac artifact: $($_.FullName)" }
+            $macZip = (Get-ChildItem -Recurse (Join-Path $env:RUNNER_TEMP 'macpkg') -Filter *.zip | Select-Object -First 1).FullName
+            if (-not $macZip) { throw "no Mac zip in the downloaded artifact" }
+            $pack = Join-Path $env:RUNNER_TEMP 'pack'
+            # Windows zip (store variant "Windows")
+            $win = Join-Path $pack 'CONSTANTINE DRUMS - Windows'
+            New-Item -ItemType Directory -Force $win | Out-Null
+            Copy-Item dist\CONSTANTINE_DRUMS_Setup.exe, USER_GUIDE.md, GUIDE_FR.md $win
+            Copy-Item LICENSE.md (Join-Path $win 'LICENSE.txt')
+            Compress-Archive -Path $win -DestinationPath 'dist\CONSTANTINE DRUMS - Windows.zip' -CompressionLevel Optimal -Force
+            # Mac zip (store variant "macOS") = the CI package as built
+            Copy-Item $macZip 'dist\CONSTANTINE DRUMS - Mac.zip' -Force
+            # both in one zip
+            $all = Join-Path $pack 'CONSTANTINE DRUMS'
+            New-Item -ItemType Directory -Force $all | Out-Null
+            Copy-Item $win (Join-Path $all 'Windows') -Recurse
+            Expand-Archive $macZip (Join-Path $pack 'macx') -Force
+            $macDir = (Get-ChildItem (Join-Path $pack 'macx') -Directory | Where-Object { $_.Name -ne '__MACOSX' } | Select-Object -First 1).FullName
+            Copy-Item $macDir (Join-Path $all 'Mac') -Recurse
+            Compress-Archive -Path $all -DestinationPath 'dist\CONSTANTINE DRUMS - Windows + Mac.zip' -CompressionLevel Optimal -Force
+            Get-FileHash dist\*.zip, dist\*.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Out-File dist\SHA256SUMS.txt
+            if (Test-Path validator.txt) { Copy-Item validator.txt dist\VST3_VALIDATOR_REPORT.txt }
+            Get-Content dist\SHA256SUMS.txt
+          } catch {
+            Write-Host "::error::zip step: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+            throw
+          }
 
       - uses: actions/upload-artifact@v4
         with:
           name: CONSTANTINE_DRUMS_Windows_Mac
           path: |
-            CONSTANTINE_DRUMS/dist/CONSTANTINE_DRUMS_Windows_Mac.zip
+            CONSTANTINE_DRUMS/dist/*.zip
             CONSTANTINE_DRUMS/dist/CONSTANTINE_DRUMS_Setup.exe
-            CONSTANTINE_DRUMS/dist/CONSTANTINE_DRUMS_Mac.zip
             CONSTANTINE_DRUMS/dist/SHA256SUMS.txt
             CONSTANTINE_DRUMS/dist/VST3_VALIDATOR_REPORT.txt
