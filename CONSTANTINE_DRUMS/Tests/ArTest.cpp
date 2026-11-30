@@ -103,16 +103,8 @@ int main (int argc, char** argv)
 
     if (args[0] == "--skin")
     {
-        const auto& sk = ar::Skin::get();
-        for (auto* im : { &sk.header, &sk.engrave, &sk.texture, &sk.knob, &sk.pad })
-            std::printf ("%d x %d  centre %08x\n", im->getWidth(), im->getHeight(), (unsigned) im->getPixelAt (im->getWidth() / 2, im->getHeight() / 2).getARGB());
-        juce::Image out (juce::Image::ARGB, 1200, 842, true);
-        {
-            juce::Graphics g (out);
-            g.fillAll (juce::Colours::black);
-            g.drawImage (sk.texture, out.getBounds().toFloat(), juce::RectanglePlacement::fillDestination);
-        }
-        std::printf ("drawn texture pixel (8,400) %08x\n", (unsigned) out.getPixelAt (8, 400).getARGB());
+        for (auto& im : ar::Skin::get().banner)
+            std::printf ("%d x %d\n", im.getWidth(), im.getHeight());
         return 0;
     }
 

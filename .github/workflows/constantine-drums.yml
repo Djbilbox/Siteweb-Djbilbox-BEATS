@@ -129,7 +129,7 @@ jobs:
           $out | Out-File pluginval.txt
           $out | Write-Host
           if ($code -ne 0) {
-            $out | Select-String -Pattern '!!!|FAIL|Error|error|Starting test' | Select-Object -Last 12 | ForEach-Object { Write-Host "::error::$($_.Line.Trim())" }
+            $out | Select-Object -Last 18 | ForEach-Object { $l = "$_".Trim(); if ($l) { Write-Host "::error::$l" } }
             throw "pluginval failed"
           }
 

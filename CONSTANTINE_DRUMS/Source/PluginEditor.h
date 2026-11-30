@@ -10,23 +10,42 @@ using APVTS = juce::AudioProcessorValueTreeState;
 
 struct Knob : juce::Component
 {
-    Knob (const juce::String& label, int size = 56);
+    Knob (const juce::String& label, int size = 46);
     void resized() override;
     void paint (juce::Graphics&) override;
     void attach (APVTS&, const juce::String& id);
     juce::Slider slider;
     juce::String label;
+    int knobSize;
     std::unique_ptr<APVTS::SliderAttachment> att;
 };
 
-struct KitList : juce::Component
+// "KIT  Chaabi Kit  v" selector of the top bar
+struct KitBox : juce::Component
 {
-    explicit KitList (ConstantineDrumsProcessor& p) : proc (p) {}
+    explicit KitBox (ConstantineDrumsProcessor& p) : proc (p) { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     std::function<void()> onChange;
     ConstantineDrumsProcessor& proc;
-    int rowH = 54;
+};
+
+struct TabBar : juce::Component
+{
+    TabBar() { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    juce::Rectangle<float> tabRect (int i) const;
+    std::function<void (int)> onSelect;
+    int current = 0;
+    juce::StringArray names { "PLAYER", "KIT", "MIXER" };
+};
+
+struct Banner : juce::Component
+{
+    explicit Banner (ConstantineDrumsProcessor& p) : proc (p) {}
+    void paint (juce::Graphics&) override;
+    ConstantineDrumsProcessor& proc;
 };
 
 struct StyleList : juce::Component, juce::ListBoxModel
@@ -37,7 +56,6 @@ struct StyleList : juce::Component, juce::ListBoxModel
     void paintListBoxItem (int row, juce::Graphics&, int w, int h, bool selected) override;
     void listBoxItemClicked (int row, const juce::MouseEvent&) override;
     void listBoxItemDoubleClicked (int row, const juce::MouseEvent&) override;
-    void paint (juce::Graphics&) override;
     void resized() override;
     ConstantineDrumsProcessor& proc;
     juce::ListBox list;
@@ -51,8 +69,8 @@ struct PatternBank : juce::Component
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
-    juce::Rectangle<int> buttonRect (int i) const;
-    int hit (juce::Point<int>) const;
+    juce::Rectangle<float> buttonRect (int i) const;
+    int hit (juce::Point<float>) const;
     ConstantineDrumsProcessor& proc;
     int blink = 0;
 };
@@ -87,60 +105,41 @@ struct TempoBox : juce::Component
     double start = 100;
 };
 
-struct PadGrid : juce::Component
-{
-    PadGrid (ConstantineDrumsProcessor& p, int columns) : proc (p), cols (columns) {}
-    void paint (juce::Graphics&) override;
-    void mouseDown (const juce::MouseEvent&) override;
-    juce::Rectangle<float> padRect (int i) const;
-    std::function<void (int)> onSelect;
-    ConstantineDrumsProcessor& proc;
-    int cols, selected = 0;
-    std::array<float, numPads> glow {};
-    std::array<int, numPads> lastHits {};
-    void tick();
-};
-
-// Piano keyboard at the bottom (like a hardware arranger): C-1..C0 choose the patterns, C1..D#2 play the pads.
-struct Keyboard : juce::Component
-{
-    explicit Keyboard (ConstantineDrumsProcessor& p) : proc (p) {}
-    static constexpr int lo = 12, hi = 52;
-    void paint (juce::Graphics&) override;
-    void mouseDown (const juce::MouseEvent&) override;
-    void tick (int blink);
-    int keyAt (juce::Point<float>) const;
-    juce::Rectangle<float> keyRect (int note) const;
-    static bool isBlack (int n) { const int k = n % 12; return k == 1 || k == 3 || k == 6 || k == 8 || k == 10; }
-    ConstantineDrumsProcessor& proc;
-    std::array<float, numPads> glow {};
-    std::array<int, numPads> lastHits {};
-    int blinkCount = 0;
-};
-
 struct Waveform : juce::Component
 {
     explicit Waveform (ConstantineDrumsProcessor& p) : proc (p) {}
     void paint (juce::Graphics&) override;
     ConstantineDrumsProcessor& proc;
     int pad = 0;
+    float flash = 0.f;
 };
 
-struct PadPanel : juce::Component
+// SOUND display: amplitude envelope (attack / decay) and the low-pass filter curve of the pad
+struct EnvelopeView : juce::Component
 {
-    explicit PadPanel (ConstantineDrumsProcessor& p);
-    void setPad (int pad);
+    explicit EnvelopeView (ConstantineDrumsProcessor& p) : proc (p) {}
     void paint (juce::Graphics&) override;
-    void resized() override;
     ConstantineDrumsProcessor& proc;
     int pad = 0;
-    Waveform wave;
-    Knob vol { "VOLUME" }, pan { "PAN" }, tune { "TUNE" }, att { "ATTACK" }, dec { "DECAY" }, cut { "FILTER" }, rev { "REVERB" };
-    juce::TextButton mute { "MUTE" }, solo { "SOLO" }, gate { "GATE" };
-    juce::ComboBox output, choke;
-    std::unique_ptr<APVTS::ButtonAttachment> muteA, soloA, gateA;
-    std::unique_ptr<APVTS::ComboBoxAttachment> outA, chokeA;
-    Knob rSize { "SIZE" }, rDamp { "DAMPING" }, rLo { "LOW CUT" }, rHi { "HIGH CUT" }, dynamics { "DYNAMICS" };
+};
+
+// Piano keyboard: C-1..C0 choose the patterns, C1..D#2 play the pads
+struct Keyboard : juce::Component
+{
+    explicit Keyboard (ConstantineDrumsProcessor& p) : proc (p) {}
+    static constexpr int lo = 12, hi = 71;
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override { pressed = -1; repaint(); }
+    void tick();
+    int keyAt (juce::Point<float>) const;
+    juce::Rectangle<float> keyRect (int note) const;
+    static bool isBlack (int n) { const int k = n % 12; return k == 1 || k == 3 || k == 6 || k == 8 || k == 10; }
+    std::function<void (int)> onPad;
+    ConstantineDrumsProcessor& proc;
+    std::array<float, numPads> glow {};
+    std::array<int, numPads> lastHits {};
+    int pressed = -1;
 };
 
 struct MixerStrip : juce::Component
@@ -169,34 +168,46 @@ public:
     void resized() override;
     void showPage (int page);
     int getPage() const { return page; }
+    void selectPad (int pad);
 
 private:
     void timerCallback() override;
     void refreshAll();
+    void refillPads();
+    juce::Rectangle<int> section (int i) const;
 
     ConstantineDrumsProcessor& proc;
     ar::LookAndFeel lnf;
-    int page = 0;
-    static constexpr int headerH = 118;
-    juce::TextButton tabPlayer { "PLAYER" }, tabKit { "KIT" }, tabMixer { "MIXER" };
-    ar::ui::Knob masterKnob { "MASTER", 46 };
+    int page = 0, pad = 0;
 
-    // player page
-    ar::ui::KitList kits { proc };
+    ar::ui::KitBox kitBox { proc };
+    ar::ui::TabBar tabs;
+    ar::ui::Knob masterKnob { "MASTER", 34 };
+    ar::ui::Banner banner { proc };
+    ar::ui::Keyboard keys { proc };
+
+    // player
     ar::ui::StyleList styles { proc };
     ar::ui::PatternBank bank { proc };
     ar::ui::Visualizer vis { proc };
     ar::ui::DragMidi drag { proc };
     ar::ui::TempoBox tempo { proc };
-    juce::TextButton playBtn { "PLAY" }, syncDaw { "SYNC DAW" }, dawTempo { "DAW TEMPO" }, exportBtn { "EXPORT STYLE" };
-    ar::ui::Knob swing { "SWING", 50 }, humanize { "HUMANIZE", 50 }, dynamics { "DYNAMICS", 50 };
-    ar::ui::Keyboard keys { proc };
+    juce::TextButton playBtn { "PLAY" }, syncDaw { "SYNC DAW" }, dawTempo { "DAW BPM" }, exportBtn { "EXPORT" };
+    ar::ui::Knob swing { "SWING", 38 }, humanize { "HUMANIZE", 38 }, dynamicsP { "DYNAMICS", 38 };
 
-    // kit page
-    ar::ui::PadGrid pads { proc, 4 };
-    ar::ui::PadPanel padPanel { proc };
+    // kit
+    juce::ComboBox padSelect;
+    ar::ui::Waveform wave { proc };
+    ar::ui::EnvelopeView env { proc };
+    ar::ui::Knob vol { "VOLUME" }, pan { "PAN" }, tune { "TUNE" }, att { "ATTACK" }, dec { "DECAY" }, cut { "FILTER" }, rev { "REVERB" };
+    juce::TextButton mute { "M" }, solo { "S" }, gate { "GATE" };
+    juce::ComboBox output, choke;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> muteA, soloA, gateA;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> outA, chokeA;
+    ar::ui::Knob mVol { "VOLUME", 50 }, mDyn { "DYNAMICS", 50 }, rSize { "ROOM SIZE", 50 }, rDamp { "DAMPING", 50 },
+        rLo { "LOW CUT", 50 }, rHi { "HIGH CUT", 50 };
 
-    // mixer page
+    // mixer
     juce::OwnedArray<ar::ui::MixerStrip> mixer;
 
     std::unique_ptr<juce::FileChooser> chooser;

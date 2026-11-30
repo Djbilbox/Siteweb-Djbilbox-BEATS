@@ -3,12 +3,12 @@
 
 namespace ar
 {
+// CONSTANTINE DRUMS palette: charcoal panels, warm gold accent, copper for the arranger
 namespace col
 {
-// CONSTANTINE DRUMS: black lacquer, engraved brass and copper (accent = "green" name kept for the brass accent)
-const juce::Colour bg0 { 0xff050505 }, bg1 { 0xff0c0a08 }, panel { 0xff13100d }, panel2 { 0xff1d1813 }, line { 0xff3b3024 },
-    green { 0xffe5bd6e }, greenDim { 0xff8d6a3a }, gold { 0xfff4e0b2 }, goldDim { 0xff9b7a46 }, text { 0xfff2ede4 },
-    textDim { 0xffa39886 }, red { 0xffe2554f }, copper { 0xffc97a50 };
+const juce::Colour bg0 { 0xff0b0c0e }, bg1 { 0xff0f1012 }, panel { 0xff16181b }, panel2 { 0xff1e2125 }, line { 0xff272a2f },
+    green { 0xffd6a85c }, greenDim { 0xff7d6236 }, gold { 0xffe8c88e }, goldDim { 0xff9b7b48 }, text { 0xffe8e6e1 },
+    textDim { 0xff8b9096 }, red { 0xffe2554f }, copper { 0xffc57b4d }, knob { 0xff23262a };
 }
 
 struct Fonts
@@ -19,15 +19,16 @@ struct Fonts
     juce::Font serif (float h) const { return juce::Font (juce::FontOptions (cinzel).withHeight (h)); }
     juce::Font bold (float h) const { return juce::Font (juce::FontOptions (interBold).withHeight (h)); }
     juce::Font body (float h) const { return juce::Font (juce::FontOptions (inter).withHeight (h)); }
+    juce::Font spaced (float h, float kern = 0.18f) const { return bold (h).withExtraKerningFactor (kern); }
 private:
     Fonts();
 };
 
-// Meta AI pictures of the skin (tools/make_skin.py)
+// Meta AI kit banners (tools/make_skin.py)
 struct Skin
 {
     static const Skin& get();
-    juce::Image header, engrave, texture, knob, pad;
+    juce::Image banner[8];
 private:
     Skin();
 };
@@ -49,5 +50,6 @@ public:
     juce::Label* createSliderTextBox (juce::Slider&) override;
     void drawScrollbar (juce::Graphics&, juce::ScrollBar&, int x, int y, int w, int h, bool vertical, int thumbStart,
                         int thumbSize, bool over, bool down) override;
+    void drawPopupMenuBackground (juce::Graphics&, int w, int h) override;
 };
 } // namespace ar
