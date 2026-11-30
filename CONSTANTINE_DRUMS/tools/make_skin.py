@@ -1,44 +1,50 @@
-"""CONSTANTINE DRUMS - builds the kit banners from the Meta AI pictures in art_src/.
-usage: python make_skin.py   -> Assets/banner_<kit>.jpg
-
-art_src/kit<N>_<name>.jpg are photographs of Algerian crafts generated with Meta AI (Constantine copper tray,
-Oran zellige, Kabyle silver jewel, Chaoui carpet, diwane cowrie beadwork, Tuareg silver, Tlemcen carved plaster,
-modern carbon star). The object is moved to the right of a wide banner; the left stays dark for the kit name.
+"""CONSTANTINE DRUMS - builds the interface pictures from the Meta AI images in art_src/.
+usage: python make_skin.py
+  art_src/bridge.jpg       Sidi M'Cid bridge of Constantine at night  -> Assets/banner.jpg (2x, 2336 x 352)
+  art_src/logo_chrome.jpg  3D chrome HUMPIRE PLUGINS logo on black   -> Assets/logo.png (alpha, cropped)
 """
-import glob, os
+import os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
+from scipy import ndimage
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(root, 'art_src')
 out = os.path.join(root, 'Assets')
-BW, BH = 2336, 360          # 2x of the 1168 x 180 banner
-BG = np.array([16, 17, 19], np.float32)
 
-for f in sorted(glob.glob(os.path.join(src, 'kit*_*.jpg'))):
-    idx = int(os.path.basename(f)[3])
-    im = Image.open(f).convert('RGB')
-    # the object fills ~85% of the picture height: scale it to slightly overfill the banner
-    s = BH * 2.5 / im.height
-    im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
-    a = np.asarray(im).astype(np.float32)
-    canvas = np.ones((BH, BW, 3), np.float32) * BG
-    cx = int(BW * 0.74)                                    # object centre at 70% of the width
-    x0 = cx - im.width // 2
-    y0 = (BH - im.height) // 2
-    w = im.width
-    fade = np.ones(w, np.float32)
-    edge = int(w * 0.16)
-    fade[:edge] = np.linspace(0, 1, edge) ** 1.6
-    fade[-edge:] = np.linspace(1, 0, edge) ** 1.6
-    xs, xe = max(0, x0), min(BW, x0 + w)
-    ys, ye = max(0, y0), min(BH, y0 + im.height)
-    patch = a[ys - y0:ye - y0, xs - x0:xe - x0]
-    m = fade[xs - x0:xe - x0][None, :, None]
-    canvas[ys:ye, xs:xe] = canvas[ys:ye, xs:xe] * (1 - m) + patch * m
-    x = np.linspace(0, 1, BW)[None, :, None]
-    y = np.linspace(-1, 1, BH)[:, None, None]
-    canvas = BG + (canvas - BG) * np.clip((x - 0.30) / 0.28, 0, 1)
-    canvas = BG + (canvas - BG) * (1 - 0.35 * np.abs(y) ** 3)
-    Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8)).save(os.path.join(out, f'banner_{idx}.jpg'), quality=86, optimize=True)
-    print('banner', idx, os.path.basename(f))
+# ---- banner: the bridge band, darker on the left for the title
+BW, BH = 2336, 352
+br = Image.open(os.path.join(src, 'bridge.jpg')).convert('RGB')
+s = BW / br.width
+br = br.resize((BW, int(br.height * s)), Image.LANCZOS)
+top = int(br.height * 0.16)
+band = np.asarray(br.crop((0, top, BW, top + BH))).astype(np.float32) / 255.0
+x = np.linspace(0, 1, BW)[None, :, None]
+y = np.linspace(0, 1, BH)[:, None, None]
+shade = 0.22 + 0.78 * np.clip((x - 0.08) / 0.5, 0, 1) ** 1.3
+shade = shade * (0.75 + 0.25 * (1 - np.abs(y - 0.45) * 1.6).clip(0, 1))
+img = Image.fromarray((np.clip(band * shade, 0, 1) * 255).astype(np.uint8))
+img.save(os.path.join(out, 'banner.jpg'), quality=88, optimize=True)
+
+# ---- logo: key out the black background
+lg = Image.open(os.path.join(src, 'logo_chrome.jpg')).convert('RGB')
+a = np.asarray(lg).astype(np.float32)
+lum = a.max(axis=2)
+mask = lum > 26
+mask = ndimage.binary_closing(mask, iterations=3)
+mask = ndimage.binary_fill_holes(mask)
+mask = ndimage.binary_opening(mask, iterations=1)
+lab, n = ndimage.label(mask)
+sizes = ndimage.sum(mask, lab, range(1, n + 1))
+keep = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz > 400])
+alpha = Image.fromarray((keep * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+soft = np.clip((lum - 6) / 30, 0, 1)                      # glow edges stay soft
+al = np.maximum(np.asarray(alpha).astype(np.float32) / 255.0, soft * 0.6)
+rgba = np.dstack([a, al * 255]).astype(np.uint8)
+im = Image.fromarray(rgba, 'RGBA')
+ys, xs = np.where(al > 0.1)
+im = im.crop((max(0, xs.min() - 8), max(0, ys.min() - 8), min(im.width, xs.max() + 8), min(im.height, ys.max() + 8)))
+h = 120
+im = im.resize((int(im.width * h / im.height), h), Image.LANCZOS)
+im.save(os.path.join(out, 'logo.png'), optimize=True)
+print('banner', img.size, 'logo', im.size)

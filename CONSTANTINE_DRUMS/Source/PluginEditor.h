@@ -159,11 +159,12 @@ struct MixerStrip : juce::Component
 };
 } // namespace ar::ui
 
-class ConstantineDrumsEditor : public juce::AudioProcessorEditor, private juce::Timer
+// Whole interface at its design size (1200 x 760); the editor scales it.
+class MainView : public juce::Component, private juce::Timer
 {
 public:
-    explicit ConstantineDrumsEditor (ConstantineDrumsProcessor&);
-    ~ConstantineDrumsEditor() override;
+    explicit MainView (ConstantineDrumsProcessor&);
+    ~MainView() override;
     void paint (juce::Graphics&) override;
     void resized() override;
     void showPage (int page);
@@ -214,5 +215,21 @@ private:
     juce::Image logo;
     int shownKit = -1, shownStyle = -1;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ConstantineDrumsEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainView)
+};
+
+// Resizable editor (drag the corner): the interface keeps its proportions and is scaled as one picture.
+class ConstantineDrumsEditor : public juce::AudioProcessorEditor
+{
+public:
+    static constexpr int baseW = 1200, baseH = 760;
+    explicit ConstantineDrumsEditor (ConstantineDrumsProcessor&);
+    void resized() override;
+    void paint (juce::Graphics& g) override { g.fillAll (ar::col::bg0); }
+    void showPage (int p) { view.showPage (p); }
+    MainView& getView() { return view; }
+
+private:
+    ConstantineDrumsProcessor& proc;
+    MainView view;
 };

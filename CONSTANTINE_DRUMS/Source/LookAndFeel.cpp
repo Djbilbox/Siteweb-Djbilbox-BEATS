@@ -25,12 +25,8 @@ const Skin& Skin::get()
 
 Skin::Skin()
 {
-    const void* data[] = { ArData::banner_0_jpg, ArData::banner_1_jpg, ArData::banner_2_jpg, ArData::banner_3_jpg,
-                           ArData::banner_4_jpg, ArData::banner_5_jpg, ArData::banner_6_jpg, ArData::banner_7_jpg };
-    const int size[] = { ArData::banner_0_jpgSize, ArData::banner_1_jpgSize, ArData::banner_2_jpgSize, ArData::banner_3_jpgSize,
-                         ArData::banner_4_jpgSize, ArData::banner_5_jpgSize, ArData::banner_6_jpgSize, ArData::banner_7_jpgSize };
-    for (int i = 0; i < 8; ++i)
-        banner[i] = juce::ImageCache::getFromMemory (data[i], size[i]);
+    banner = juce::ImageCache::getFromMemory (ArData::banner_jpg, ArData::banner_jpgSize);
+    logo = juce::ImageCache::getFromMemory (ArData::logo_png, ArData::logo_pngSize);
 }
 
 LookAndFeel::LookAndFeel()

@@ -50,6 +50,7 @@ public:
 
     std::atomic<bool> followTransport { true }, followTempo { true };
     std::atomic<double> ownTempo { 100.0 };
+    std::atomic<int> editorWidth { 940 }; // the interface opens at 78 % and can be resized
     std::atomic<float> outLevelL { 0.f }, outLevelR { 0.f };
 
     static juce::String pid (int pad, const char* what) { return "p" + juce::String (pad + 1) + "_" + what; }

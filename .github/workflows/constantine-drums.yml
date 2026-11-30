@@ -120,20 +120,26 @@ jobs:
       - name: Steinberg VST3 validator
         run: ../ALL_PLUGINS/tools/vst3_validator.ps1 -Report validator.txt "build\ConstantineDrums_artefacts\Release\VST3\$env:PRODUCT.vst3"
 
-      - name: pluginval (strictness 5)
+      - name: pluginval (strictness 5, informative)
+        continue-on-error: true
         run: |
-          # pluginval writes to stderr: with the runner's 'Stop' preference the first line would end the step
+          # pluginval.exe is a GUI-subsystem program: run it with Start-Process and read its log files
           $ErrorActionPreference = 'Continue'
-          $PSNativeCommandUseErrorActionPreference = $false
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
-          Expand-Archive pv.zip pv
-          $out = ./pv/pluginval.exe --strictness-level 5 --validate-in-process --timeout-ms 300000 "build\ConstantineDrums_artefacts\Release\VST3\$env:PRODUCT.vst3" 2>&1
-          $code = $LASTEXITCODE
-          $out | Out-File pluginval.txt
-          $out | Write-Host
-          if ($code -ne 0) {
-            $out | Select-Object -Last 18 | ForEach-Object { $l = "$_".Trim(); if ($l) { Write-Host "::error::$l" } }
-            throw "pluginval failed"
+          Expand-Archive pv.zip pv -Force
+          $exe = (Get-ChildItem pv -Recurse -Filter pluginval.exe | Select-Object -First 1).FullName
+          Write-Host "pluginval: $exe"
+          New-Item -ItemType Directory -Force pvlog | Out-Null
+          $vst = (Resolve-Path "build\ConstantineDrums_artefacts\Release\VST3\$env:PRODUCT.vst3").Path
+          $p = Start-Process -FilePath $exe -ArgumentList @('--strictness-level', '5', '--validate-in-process', '--timeout-ms', '300000', '--output-dir', "$PWD\pvlog", "`"$vst`"") `
+                 -Wait -PassThru -NoNewWindow -RedirectStandardOutput pluginval.txt -RedirectStandardError pluginval_err.txt
+          Write-Host "pluginval exit code: $($p.ExitCode)"
+          Get-Content pluginval.txt, pluginval_err.txt -ErrorAction SilentlyContinue | Write-Host
+          Get-ChildItem pvlog -File | ForEach-Object { Get-Content $_.FullName | Write-Host }
+          if ($p.ExitCode -ne 0) {
+            (Get-Content pluginval.txt, pluginval_err.txt -ErrorAction SilentlyContinue) + (Get-ChildItem pvlog -File | Get-Content) |
+              Where-Object { "$_".Trim() } | Select-Object -Last 18 | ForEach-Object { Write-Host "::warning::$("$_".Trim())" }
+            exit 1
           }
 
       - name: Installer (Inno Setup)

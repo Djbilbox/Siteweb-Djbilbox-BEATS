@@ -328,6 +328,7 @@ void ConstantineDrumsProcessor::getStateInformation (juce::MemoryBlock& dest)
     state.setProperty ("followTransport", followTransport.load(), nullptr);
     state.setProperty ("followTempo", followTempo.load(), nullptr);
     state.setProperty ("tempo", ownTempo.load(), nullptr);
+    state.setProperty ("editorWidth", editorWidth.load(), nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, dest);
 }
@@ -346,6 +347,7 @@ void ConstantineDrumsProcessor::setStateInformation (const void* data, int size)
         followTransport = (bool) state.getProperty ("followTransport", true);
         followTempo = (bool) state.getProperty ("followTempo", true);
         ownTempo = (double) state.getProperty ("tempo", 100.0);
+        editorWidth = (int) state.getProperty ("editorWidth", 940);
     }
 }
 

@@ -19,8 +19,7 @@ juce_add_binary_data(ConstantineDrumsData
         Data/styles.json
         Assets/CinzelBold.ttf Assets/CinzelRegular.ttf Assets/InterBold.ttf Assets/InterRegular.ttf
         Assets/logo.png
-        Assets/banner_0.jpg Assets/banner_1.jpg Assets/banner_2.jpg Assets/banner_3.jpg
-        Assets/banner_4.jpg Assets/banner_5.jpg Assets/banner_6.jpg Assets/banner_7.jpg)
+        Assets/banner.jpg)
 
 set(AR_SOURCES
     Source/Library.cpp Source/DrumEngine.cpp Source/Player.cpp Source/MidiExport.cpp

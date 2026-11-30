@@ -24,11 +24,11 @@ private:
     Fonts();
 };
 
-// Meta AI kit banners (tools/make_skin.py)
+// Meta AI pictures (tools/make_skin.py): Constantine bridge banner and the chrome HUMPIRE PLUGINS logo
 struct Skin
 {
     static const Skin& get();
-    juce::Image banner[8];
+    juce::Image banner, logo;
 private:
     Skin();
 };

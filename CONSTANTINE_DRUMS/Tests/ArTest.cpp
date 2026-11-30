@@ -103,8 +103,8 @@ int main (int argc, char** argv)
 
     if (args[0] == "--skin")
     {
-        for (auto& im : ar::Skin::get().banner)
-            std::printf ("%d x %d\n", im.getWidth(), im.getHeight());
+        std::printf ("banner %d x %d, logo %d x %d\n", ar::Skin::get().banner.getWidth(), ar::Skin::get().banner.getHeight(),
+                     ar::Skin::get().logo.getWidth(), ar::Skin::get().logo.getHeight());
         return 0;
     }
 
@@ -119,7 +119,8 @@ int main (int argc, char** argv)
         for (int page = 0; page < 3; ++page)
         {
             ed->showPage (page);
-            auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            auto& v = ed->getView();
+            auto img = v.createComponentSnapshot (v.getLocalBounds(), true, 1.0f);
             juce::PNGImageFormat png;
             auto f = dir.getChildFile ("page" + juce::String (page) + ".png");
             f.deleteFile();

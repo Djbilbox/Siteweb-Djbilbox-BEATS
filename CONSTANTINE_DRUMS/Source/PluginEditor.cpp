@@ -164,29 +164,37 @@ void Banner::paint (juce::Graphics& g)
         clip.addRoundedRectangle (r, 14.f);
         g.reduceClipRegion (clip);
         g.fillAll (col::panel);
-        const auto& img = Skin::get().banner[juce::jlimit (0, 7, k)];
+        const auto& img = Skin::get().banner;
         if (img.isValid())
             g.drawImage (img, r, juce::RectanglePlacement::stretchToFit);
+        juce::ColourGradient shade (juce::Colours::black.withAlpha (0.78f), r.getX(), 0, juce::Colours::transparentBlack, r.getX() + r.getWidth() * 0.55f, 0, false);
+        g.setGradientFill (shade);
+        g.fillRect (r);
     }
     g.setColour (col::line);
     g.drawRoundedRectangle (r.reduced (0.5f), 14.f, 1.f);
 
     const auto& kit = lib.kits[(size_t) k];
     const float x = 40.f;
-    juce::ColourGradient gold (col::gold.brighter (0.2f), 0, 34, col::green.darker (0.1f), 0, 84, false);
+    g.setFont (Fonts::get().title (42.f).withExtraKerningFactor (0.1f));
+    g.setColour (juce::Colours::black.withAlpha (0.6f));
+    g.drawText ("CONSTANTINE DRUMS", juce::Rectangle<float> (x + 2.f, 26.f, 700.f, 56.f), juce::Justification::centredLeft);
+    juce::ColourGradient gold (col::gold.brighter (0.3f), 0, 30, col::green.darker (0.15f), 0, 80, false);
     g.setGradientFill (gold);
-    g.setFont (Fonts::get().title (44.f).withExtraKerningFactor (0.08f));
-    g.drawText (kit.name.toUpperCase(), juce::Rectangle<float> (x, 28.f, 560.f, 56.f), juce::Justification::centredLeft);
-    g.setColour (col::text.withAlpha (0.78f));
-    g.setFont (Fonts::get().body (13.f));
-    g.drawFittedText (kit.description, juce::Rectangle<int> ((int) x, 88, 470, 36), juce::Justification::topLeft, 2);
+    g.drawText ("CONSTANTINE DRUMS", juce::Rectangle<float> (x, 24.f, 700.f, 56.f), juce::Justification::centredLeft);
     g.setColour (col::green);
-    g.fillRect (x, 136.f, 26.f, 1.5f);
-    g.setFont (Fonts::get().spaced (10.5f, 0.24f));
-    g.setColour (col::text.withAlpha (0.85f));
+    g.fillRect (x, 96.f, 26.f, 1.5f);
+    g.setColour (col::text);
+    g.setFont (Fonts::get().spaced (13.f, 0.26f));
+    g.drawText (kit.name.toUpperCase() + " KIT", juce::Rectangle<float> (x + 38.f, 86.f, 400.f, 20.f), juce::Justification::centredLeft);
+    g.setColour (col::text.withAlpha (0.75f));
+    g.setFont (Fonts::get().body (12.5f));
+    g.drawText (kit.description, juce::Rectangle<float> (x, 112.f, 560.f, 20.f), juce::Justification::centredLeft);
+    g.setColour (col::text.withAlpha (0.8f));
+    g.setFont (Fonts::get().spaced (10.f, 0.22f));
     g.drawText (juce::String ((int) lib.stylesOfKit (k).size()) + " STYLES" + dot + juce::String ((int) kit.pads.size()) + " SOUNDS" + dot
                     + lib.styles[(size_t) proc.getStyle()].name.toUpperCase(),
-                juce::Rectangle<float> (x + 36.f, 128.f, 520.f, 18.f), juce::Justification::centredLeft);
+                juce::Rectangle<float> (x, 138.f, 560.f, 18.f), juce::Justification::centredLeft);
 }
 
 // =====================================================================  Styles
@@ -570,7 +578,7 @@ void EnvelopeView::paint (juce::Graphics& g)
 // =====================================================================  Keyboard
 juce::Rectangle<float> Keyboard::keyRect (int n) const
 {
-    const float top = 8.f;
+    const float top = 0.f;
     const int whites = whiteIndex (hi) - whiteIndex (lo) + 1;
     const float ww = getWidth() / (float) whites, h = getHeight() - top;
     const float x = (whiteIndex (n) - whiteIndex (lo)) * ww;
@@ -602,12 +610,6 @@ void Keyboard::tick()
 
 void Keyboard::paint (juce::Graphics& g)
 {
-    auto zone = [&] (int a, int b, juce::Colour c) {
-        auto r = keyRect (a).getUnion (keyRect (b));
-        g.setColour (c.withAlpha (0.85f));
-        g.fillRoundedRectangle (r.getX() + 2.f, 1.f, r.getWidth() - 4.f, 3.f, 1.5f);
-    };
-    juce::ignoreUnused (zone);
 
     const int cur = proc.player.currentPattern();
     auto isPat = [] (int n) { return n - firstPatternNote >= 0 && n - firstPatternNote < numPatterns; };
@@ -624,12 +626,13 @@ void Keyboard::paint (juce::Graphics& g)
         auto r = keyRect (n).reduced (1.f, 0.f);
         juce::ColourGradient gr (juce::Colour (0xffe9e6df), r.getX(), r.getY(), juce::Colour (0xffcfcbc2), r.getX(), r.getBottom(), false);
         g.setGradientFill (gr);
-        g.fillRoundedRectangle (r.withTrimmedTop (-6.f), 5.f);
+        g.fillRoundedRectangle (r, 4.f);
+        g.fillRect (r.withHeight (6.f));
         const float l = litOf (n);
         if (l > 0.f)
         {
             g.setColour ((isPat (n) ? col::copper : col::green).withAlpha (0.75f * l));
-            g.fillRoundedRectangle (r.withTrimmedTop (-6.f), 5.f);
+            g.fillRoundedRectangle (r, 4.f);
         }
         juce::ColourGradient sh (juce::Colours::black.withAlpha (0.35f), 0, r.getY(), juce::Colours::transparentBlack, 0, r.getY() + 10.f, false);
         g.setGradientFill (sh);
@@ -745,13 +748,13 @@ void MixerStrip::resized()
 // =====================================================================  Editor
 namespace
 {
-constexpr int W = 1200, H = 790, topH = 64, bannerY = 72, bannerH = 176, secY = 260, secH = 340, keysY = 612, keysH = 164;
+constexpr int W = 1200, H = 760, topH = 64, bannerY = 72, bannerH = 176, secY = 260, secH = 340, keysY = 612, keysH = 136;
 }
 
-ConstantineDrumsEditor::ConstantineDrumsEditor (ConstantineDrumsProcessor& p) : AudioProcessorEditor (p), proc (p)
+MainView::MainView (ConstantineDrumsProcessor& p) : proc (p)
 {
     setLookAndFeel (&lnf);
-    logo = juce::ImageCache::getFromMemory (ArData::logo_png, ArData::logo_pngSize);
+    logo = Skin::get().logo;
 
     for (auto* c : { (juce::Component*) &kitBox, (juce::Component*) &tabs, (juce::Component*) &banner, (juce::Component*) &keys })
         addAndMakeVisible (*c);
@@ -819,13 +822,13 @@ ConstantineDrumsEditor::ConstantineDrumsEditor (ConstantineDrumsProcessor& p) : 
     startTimerHz (30);
 }
 
-ConstantineDrumsEditor::~ConstantineDrumsEditor()
+MainView::~MainView()
 {
     stopTimer();
     setLookAndFeel (nullptr);
 }
 
-void ConstantineDrumsEditor::refillPads()
+void MainView::refillPads()
 {
     padSelect.clear (juce::dontSendNotification);
     for (int i = 0; i < proc.padCount(); ++i)
@@ -833,7 +836,7 @@ void ConstantineDrumsEditor::refillPads()
     padSelect.setSelectedId (juce::jlimit (1, juce::jmax (1, proc.padCount()), pad + 1), juce::dontSendNotification);
 }
 
-void ConstantineDrumsEditor::selectPad (int p)
+void MainView::selectPad (int p)
 {
     pad = juce::jlimit (0, numPads - 1, p);
     auto& s = proc.apvts;
@@ -857,7 +860,7 @@ void ConstantineDrumsEditor::selectPad (int p)
     repaint();
 }
 
-juce::Rectangle<int> ConstantineDrumsEditor::section (int i) const
+juce::Rectangle<int> MainView::section (int i) const
 {
     if (page == 0)
     {
@@ -868,7 +871,7 @@ juce::Rectangle<int> ConstantineDrumsEditor::section (int i) const
     return { x[i], secY, w[i], secH };
 }
 
-void ConstantineDrumsEditor::showPage (int p)
+void MainView::showPage (int p)
 {
     page = p;
     tabs.current = p;
@@ -890,7 +893,7 @@ void ConstantineDrumsEditor::showPage (int p)
     repaint();
 }
 
-void ConstantineDrumsEditor::refreshAll()
+void MainView::refreshAll()
 {
     if (shownKit != proc.getKit())
     {
@@ -909,7 +912,7 @@ void ConstantineDrumsEditor::refreshAll()
     repaint();
 }
 
-void ConstantineDrumsEditor::timerCallback()
+void MainView::timerCallback()
 {
     if (shownKit != proc.getKit() || shownStyle != proc.getStyle())
         refreshAll();
@@ -939,7 +942,7 @@ void ConstantineDrumsEditor::timerCallback()
     repaint (W - 44, 12, 34, 44);
 }
 
-void ConstantineDrumsEditor::paint (juce::Graphics& g)
+void MainView::paint (juce::Graphics& g)
 {
     g.fillAll (col::bg0);
     juce::ColourGradient top (col::bg1.brighter (0.04f), 0, 0, col::bg0, 0, (float) topH, false);
@@ -947,11 +950,11 @@ void ConstantineDrumsEditor::paint (juce::Graphics& g)
     g.fillRect (0, 0, W, topH);
 
     if (logo.isValid())
-        g.drawImage (logo, juce::Rectangle<float> (22, 18, 28, 28), juce::RectanglePlacement::centred);
-    juce::ColourGradient gold (col::gold.brighter (0.2f), 0, 18, col::green, 0, 44, false);
-    g.setGradientFill (gold);
-    g.setFont (Fonts::get().title (21.f).withExtraKerningFactor (0.14f));
-    g.drawText ("CONSTANTINE DRUMS", 62, 14, 320, 36, juce::Justification::centredLeft);
+    {
+        const float lh = 42.f, lw = lh * logo.getWidth() / (float) logo.getHeight();
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+        g.drawImage (logo, juce::Rectangle<float> (20.f, 11.f, lw, lh), juce::RectanglePlacement::centred);
+    }
 
     for (int ch = 0; ch < 2; ++ch)
     {
@@ -1004,7 +1007,7 @@ void ConstantineDrumsEditor::paint (juce::Graphics& g)
     }
 }
 
-void ConstantineDrumsEditor::resized()
+void MainView::resized()
 {
     kitBox.setBounds (392, 13, 360, 38);
     tabs.setBounds (790, 13, 300, 38);
@@ -1059,4 +1062,23 @@ void ConstantineDrumsEditor::resized()
         for (int i = 0; i < mixer.size(); ++i)
             mixer[i]->setBounds (16 + i * 68, bannerY, 64, secY + secH - bannerY);
     }
+}
+
+// =====================================================================  Scaled editor
+ConstantineDrumsEditor::ConstantineDrumsEditor (ConstantineDrumsProcessor& p) : AudioProcessorEditor (p), proc (p), view (p)
+{
+    addAndMakeVisible (view);
+    setResizable (true, true);
+    setResizeLimits (baseW / 2, baseH / 2, baseW * 3 / 2, baseH * 3 / 2);
+    if (auto* c = getConstrainer())
+        c->setFixedAspectRatio ((double) baseW / (double) baseH);
+    const int w = juce::jlimit (baseW / 2, baseW * 3 / 2, proc.editorWidth.load());
+    setSize (w, (int) std::lround (w * (double) baseH / (double) baseW));
+}
+
+void ConstantineDrumsEditor::resized()
+{
+    view.setBounds (0, 0, baseW, baseH);
+    view.setTransform (juce::AffineTransform::scale ((float) getWidth() / (float) baseW));
+    proc.editorWidth = getWidth();
 }
